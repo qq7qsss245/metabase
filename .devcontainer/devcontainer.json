@@ -1,21 +1,23 @@
 // https://aka.ms/vscode-remote/devcontainer.json
 {
-	"name": "Node.js",
+	"name": "Metabase Dev",
 	"build": {
 		"dockerfile": "Dockerfile"
 	},
 
-	// Add the IDs of extensions you want installed when the container is created.
-	"extensions": [
-	],
+	"extensions": [],
 
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	"forwardPorts": [3000],
+	// 后端 3000，前端开发服务器 8088
+	"forwardPorts": [3000, 8088],
 
-	// Comment out the next line to run as root instead.
 	"remoteUser": "vscode",
 
-	"runArgs": ["--network=metabase-dev"],
+	// 不需要与其它容器互通时可省略 runArgs；需要时先执行: docker network create metabase-dev
+	// "runArgs": ["--network=metabase-dev"],
 
-	"postStartCommand": "git config --global --add safe.directory /workspaces/metabase"
+	// 每次启动容器时
+	"postStartCommand": "git config --global --add safe.directory /workspaces/metabase",
+
+	// 首次创建容器时：先设 safe.directory 再 yarn，避免 husky install 报 dubious ownership
+	"postCreateCommand": "git config --global --add safe.directory /workspaces/metabase && yarn && ./bin/build-drivers.sh"
 }
